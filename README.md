@@ -1,5 +1,9 @@
 # onvif-client-library
 
+Happytime ONVIF Client Library is a lightweight, dependency-free C SDK for adding ONVIF client support to NVR, VMS and embedded devices.
+
+**Official product page:** https://www.happytimesoft.com/products/onvif-client-library/
+
 1.The onvif client library implements the following ONVIF service:
 
 ONVIF Service	Prefix	Url	version
@@ -40,3 +44,9 @@ Onviftest.cpp: Automatically discover onvif devices and perform test steps.
 OnvifTest2.cpp: Manually add devices, get device information, and subscribe events.  
 OnvifTest3.cpp: Thread version of OnvifTest2.cpp.
 
+## Links
+
+- Product page: https://www.happytimesoft.com/products/onvif-client-library/
+- Download: https://www.happytimesoft.com/download.html
+- How to guides: https://www.happytimesoft.com/howto/howto.html
+- Version history: https://www.happytimesoft.com/products/onvif-client/version-history.html
