@@ -137,7 +137,15 @@ typedef unsigned __int64    uint64;
 #include <dirent.h>
 #include <ifaddrs.h>
 
+/* Match the Objective-C BOOL type when objc headers are present: on 64-bit
+   iOS (arm64) OBJC_BOOL_IS_BOOL == 1 and BOOL is "bool", while on macOS and
+   other platforms it is "signed char". A mismatching typedef breaks any
+   Objective-C++ translation unit that includes both. */
+#if defined(OBJC_BOOL_IS_BOOL) && OBJC_BOOL_IS_BOOL
+typedef bool                BOOL;
+#else
 typedef signed char         BOOL;
+#endif
 typedef int                 SOCKET;
 typedef pthread_t           HTIMER;
 typedef int64_t             int64;

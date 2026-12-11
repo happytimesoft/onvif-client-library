@@ -546,7 +546,7 @@ typedef struct
 
 typedef struct
 {
-    int     dummy;
+    onvif_AudioSourceConfigurationOptions    Options;   // required
 } trt_GetAudioSourceConfigurationOptions_RES;
 
 
@@ -1495,7 +1495,7 @@ typedef struct
 
 typedef struct
 {
-    int     dummy;
+    onvif_AudioSourceConfigurationOptions    Options;   // required
 } tr2_GetAudioSourceConfigurationOptions_RES;
 
 typedef struct
@@ -1647,6 +1647,63 @@ typedef struct
 {
     onvif_MaskOptions   Options;                        // required, 
 } tr2_GetMaskOptions_RES;
+
+typedef struct
+{
+    GetAudioClipsResponseItemList * AudioClipItem;      // optional, List of audio clip items
+} tr2_GetAudioClips_RES;
+
+typedef struct
+{
+    char    Token[ONVIF_TOKEN_LEN];                     // required, Unique token of the audio clip to be uploaded
+    char    UploadUri[256];                             // required, A URL to which the audio clip can be uploaded
+    char    ExpiryTime[64];                             // required, Expiry time by which the client should upload the audio clip
+} tr2_AddAudioClip_RES;
+
+typedef struct
+{
+    char    Token[ONVIF_TOKEN_LEN];                     // required, Unique token assigned by device for the TTS audio clip
+} tr2_AddTTSAudioClip_RES;
+
+typedef struct
+{
+    int     dummy;
+} tr2_SetAudioClip_RES;
+
+typedef struct
+{
+    int     dummy;
+} tr2_DeleteAudioClip_RES;
+
+typedef struct
+{
+    int     dummy;
+} tr2_PlayAudioClip_RES;
+
+typedef struct
+{
+    PlayingAudioClipsList * PlayingAudioClips;          // optional, List of audio clips currently playing in the device
+} tr2_GetPlayingAudioClips_RES;
+
+typedef struct
+{
+    MulticastAudioDecoderConfigurationList * Configurations;    // optional, This element contains the list of multicast audio decoder configurations
+} tr2_GetMulticastAudioDecoderConfigurations_RES;
+
+typedef struct
+{
+    MulticastAudioDecoderConfigurationOptionsList * Options;    // required, Contains the available MulticastAudioDecoderConfigurationOptions
+} tr2_GetMulticastAudioDecoderConfigurationOptions_RES;
+
+typedef struct
+{
+    int     dummy;
+} tr2_SetMulticastAudioDecoderConfiguration_RES;
+
+typedef struct
+{
+    int     dummy;
+} tr2_SetEQPresetConfiguration_RES;
 
 // end of onvif media 2 interfaces
 

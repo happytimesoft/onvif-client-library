@@ -291,6 +291,17 @@ HT_API BOOL FirmwareUpgrade(ONVIF_DEVICE * p_dev, const char * filename);
 
 /**
  * @brief
+ *  Add an audio clip and upload its content.
+ *
+ * @param p_req the AddAudioClip request, p_req->data and p_req->data_len
+ *              contain the audio clip content to upload.
+ * @param p_res optional response of the AddAudioClip operation.
+ *
+ **/
+HT_API BOOL onvif_tr2_AddAudioClipAndUpload(ONVIF_DEVICE * p_dev, tr2_AddAudioClip_REQ * p_req, tr2_AddAudioClip_RES * p_res);
+
+/**
+ * @brief
  *  backup system settings
  *
  * @param filename save as system backup
@@ -330,6 +341,8 @@ HT_API BOOL tr2_GetProfiles(ONVIF_DEVICE * p_dev);
  * @param proto
  *  RtspUnicast -- RTSP streaming RTP as UDP Unicast
  *  RtspMulticast -- RTSP streaming RTP as UDP Multicast
+ *  RtspsUnicast -- Secure RTSP streaming SRTP as UDP Unicast
+ *  RtspsMulticast -- Secure RTSP streaming SRTP as UDP Multicast
  *  RTSP -- RTSP streaming RTP over TCP
  *  RtspOverHttp -- Tunneling both the RTSP control channel and the RTP stream 
  *  over HTTP or HTTPS
@@ -380,6 +393,31 @@ HT_API BOOL tr2_GetVideoEncoderConfigurations(ONVIF_DEVICE * p_dev);
  *
  **/
 HT_API BOOL tr2_GetAudioEncoderConfigurations(ONVIF_DEVICE * p_dev);
+
+/**
+ * @brief
+ *  Set the SRTP secure streaming protocol algorithm of the media configurations
+ *  referenced by the specified media profile.
+ *
+ *  Before calling this interface, it is necessary to first call tr2_GetProfiles
+ *  to obtain all the profiles of the device. The algorithm is applied to the
+ *  VideoEncoder, AudioEncoder and Metadata configurations referenced by the
+ *  profile. Configurations already using the requested algorithm are skipped.
+ *
+ *  This is the ONVIF Media 2 service interface.
+ *
+ * @param 
+ *  p_dev - The device.
+ *  profileToken - Token of the profile to configure. If NULL or empty, all
+ *                 media profiles are processed.
+ *  algorithm - SRTP algorithm, one of:
+ *                 NONE
+ *                 AES_CM_128_HMAC_SHA1_80
+ *                 AEAD_AES_128_GCM
+ *                 AEAD_AES_256_GCM
+ *
+ **/
+HT_API BOOL tr2_SetSecureStreamingProtocolAlgorithm(ONVIF_DEVICE * p_dev, const char * profileToken, const char * algorithm);
 
 #ifdef __cplusplus
 }

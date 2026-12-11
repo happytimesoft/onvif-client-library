@@ -412,6 +412,23 @@ HT_API ReceiverList *                           onvif_add_Receiver(ReceiverList 
 HT_API ReceiverList *                           onvif_find_Receiver(ReceiverList * p_head, const char * token);
 HT_API void                                     onvif_free_Receivers(ReceiverList ** p_head);
 
+HT_API AudioClipList *                          onvif_add_AudioClip(AudioClipList ** p_head);
+HT_API AudioClipList *                          onvif_find_AudioClip(AudioClipList * p_head, const char * token);
+HT_API void                                     onvif_free_AudioClips(AudioClipList ** p_head);
+
+HT_API GetAudioClipsResponseItemList *          onvif_add_GetAudioClipsResponseItem(GetAudioClipsResponseItemList ** p_head);
+HT_API void                                     onvif_free_GetAudioClipsResponseItems(GetAudioClipsResponseItemList ** p_head);
+
+HT_API PlayingAudioClipsList *                  onvif_add_PlayingAudioClips(PlayingAudioClipsList ** p_head);
+HT_API void                                     onvif_free_PlayingAudioClips(PlayingAudioClipsList ** p_head);
+
+HT_API MulticastAudioDecoderConfigurationList * onvif_add_MulticastAudioDecoderConfiguration(MulticastAudioDecoderConfigurationList ** p_head);
+HT_API MulticastAudioDecoderConfigurationList * onvif_find_MulticastAudioDecoderConfiguration(MulticastAudioDecoderConfigurationList * p_head, const char * token);
+HT_API void                                     onvif_free_MulticastAudioDecoderConfigurations(MulticastAudioDecoderConfigurationList ** p_head);
+
+HT_API MulticastAudioDecoderConfigurationOptionsList * onvif_add_MulticastAudioDecoderConfigurationOptions(MulticastAudioDecoderConfigurationOptionsList ** p_head);
+HT_API void                                     onvif_free_MulticastAudioDecoderConfigurationOptions(MulticastAudioDecoderConfigurationOptionsList ** p_head);
+
 HT_API void                                     onvif_free_AlgorithmIdentifier(onvif_AlgorithmIdentifier * p_algo);
 HT_API void                                     onvif_free_X509Certificate(onvif_X509Certificate * p_cert);
 

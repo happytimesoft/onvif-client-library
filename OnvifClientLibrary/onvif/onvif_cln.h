@@ -3734,6 +3734,86 @@ HT_API BOOL onvif_tr2_DeleteMask(ONVIF_DEVICE * p_dev, tr2_DeleteMask_REQ * p_re
 HT_API BOOL onvif_tr2_GetMaskOptions(ONVIF_DEVICE * p_dev, tr2_GetMaskOptions_REQ * p_req, tr2_GetMaskOptions_RES * p_res);
 
 /**
+ * @brief
+ *  Requests a list of audio clips with the given tokens. If no token is
+ *  provided the device shall return all available audio clips.
+ *
+ **/
+HT_API BOOL onvif_tr2_GetAudioClips(ONVIF_DEVICE * p_dev, tr2_GetAudioClips_REQ * p_req, tr2_GetAudioClips_RES * p_res);
+
+/**
+ * @brief
+ *  Adds an audio clip configuration to the device. The response returns an
+ *  UploadUri to which the audio clip content shall be uploaded.
+ *
+ **/
+HT_API BOOL onvif_tr2_AddAudioClip(ONVIF_DEVICE * p_dev, tr2_AddAudioClip_REQ * p_req, tr2_AddAudioClip_RES * p_res);
+
+/**
+ * @brief
+ *  Adds a TTS audio clip configuration. The device converts the text into an
+ *  audio clip according to the audio clip and TTS configurations.
+ *
+ **/
+HT_API BOOL onvif_tr2_AddTTSAudioClip(ONVIF_DEVICE * p_dev, tr2_AddTTSAudioClip_REQ * p_req, tr2_AddTTSAudioClip_RES * p_res);
+
+/**
+ * @brief
+ *  Modifies an existing audio clip configuration.
+ *
+ **/
+HT_API BOOL onvif_tr2_SetAudioClip(ONVIF_DEVICE * p_dev, tr2_SetAudioClip_REQ * p_req, tr2_SetAudioClip_RES * p_res);
+
+/**
+ * @brief
+ *  Deletes an audio clip from the device.
+ *
+ **/
+HT_API BOOL onvif_tr2_DeleteAudioClip(ONVIF_DEVICE * p_dev, tr2_DeleteAudioClip_REQ * p_req, tr2_DeleteAudioClip_RES * p_res);
+
+/**
+ * @brief
+ *  Plays or stops an audio clip.
+ *
+ **/
+HT_API BOOL onvif_tr2_PlayAudioClip(ONVIF_DEVICE * p_dev, tr2_PlayAudioClip_REQ * p_req, tr2_PlayAudioClip_RES * p_res);
+
+/**
+ * @brief
+ *  Requests the audio clips currently playing in the device.
+ *
+ **/
+HT_API BOOL onvif_tr2_GetPlayingAudioClips(ONVIF_DEVICE * p_dev, tr2_GetPlayingAudioClips_REQ * p_req, tr2_GetPlayingAudioClips_RES * p_res);
+
+/**
+ * @brief
+ *  Requests the multicast audio decoder configurations.
+ *
+ **/
+HT_API BOOL onvif_tr2_GetMulticastAudioDecoderConfigurations(ONVIF_DEVICE * p_dev, tr2_GetMulticastAudioDecoderConfigurations_REQ * p_req, tr2_GetMulticastAudioDecoderConfigurations_RES * p_res);
+
+/**
+ * @brief
+ *  Requests the available multicast audio decoder configuration options.
+ *
+ **/
+HT_API BOOL onvif_tr2_GetMulticastAudioDecoderConfigurationOptions(ONVIF_DEVICE * p_dev, tr2_GetMulticastAudioDecoderConfigurationOptions_REQ * p_req, tr2_GetMulticastAudioDecoderConfigurationOptions_RES * p_res);
+
+/**
+ * @brief
+ *  Modifies a multicast audio decoder configuration.
+ *
+ **/
+HT_API BOOL onvif_tr2_SetMulticastAudioDecoderConfiguration(ONVIF_DEVICE * p_dev, tr2_SetMulticastAudioDecoderConfiguration_REQ * p_req, tr2_SetMulticastAudioDecoderConfiguration_RES * p_res);
+
+/**
+ * @brief
+ *  Modifies an EQ preset configuration.
+ *
+ **/
+HT_API BOOL onvif_tr2_SetEQPresetConfiguration(ONVIF_DEVICE * p_dev, tr2_SetEQPresetConfiguration_REQ * p_req, tr2_SetEQPresetConfiguration_RES * p_res);
+
+/**
  * access control service interfaces
  **/
 

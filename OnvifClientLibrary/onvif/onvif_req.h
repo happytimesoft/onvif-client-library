@@ -1851,6 +1851,8 @@ typedef struct
                                                         //  RtspUnicast -- RTSP streaming RTP as UDP Unicast
                                                         //  RtspMulticast -- RTSP streaming RTP as UDP Multicast
                                                         //  RTSP -- RTSP streaming RTP over TCP
+                                                        //  RtspsUnicast -- Secure RTSP streaming SRTP via UDP Unicast
+                                                        //  RtspsMulticast -- Secure RTSP streaming SRTP via UDP Multicast
                                                         //  RtspOverHttp -- Tunneling both the RTSP control channel and the RTP stream over HTTP or HTTPS
     char    ProfileToken[ONVIF_TOKEN_LEN];              // required, The ProfileToken element indicates the media profile 
                                                         // to use and will define the configuration of the content of the stream
@@ -1895,6 +1897,90 @@ typedef struct
 {
     char    ConfigurationToken[ONVIF_TOKEN_LEN];        // required, Video Source Configuration Token that specifies an existing video source configuration that the options shall be compatible with
 } tr2_GetMaskOptions_REQ;
+
+typedef struct
+{
+    uint32  TokenFlag   : 1;                            // Indicates whether the field Token is valid
+    uint32  Reserved    : 31;
+
+    char    Token[ONVIF_TOKEN_LEN];                     // optional, Audio clip token
+} tr2_GetAudioClips_REQ;
+
+typedef struct
+{
+    uint32  TokenFlag   : 1;                            // Indicates whether the field Token is valid
+    uint32  Reserved    : 31;
+
+    char    Token[ONVIF_TOKEN_LEN];                     // optional, Optional token associated with the audio clip
+    onvif_AudioClip Configuration;                      // required, Audio clip configuration to add
+
+    char *  data;                                       // optional, audio clip content to upload (library extension)
+    uint32  data_len;                                   // optional, length of data
+} tr2_AddAudioClip_REQ;
+
+typedef struct
+{
+    uint32  TokenFlag   : 1;                            // Indicates whether the field Token is valid
+    uint32  Reserved    : 31;
+
+    char    Token[ONVIF_TOKEN_LEN];                     // optional, Optional token associated with the audio clip
+    onvif_AudioClip Configuration;                      // required, Audio clip configuration to add
+    onvif_TTSAudio TTSConfiguration;                    // required, The configuration for the TTS audio clip to add
+} tr2_AddTTSAudioClip_REQ;
+
+typedef struct
+{
+    char    Token[ONVIF_TOKEN_LEN];                     // required, Unique token associated with the audio clip
+    onvif_AudioClip Configuration;                      // required, Audio clip configuration to modify
+} tr2_SetAudioClip_REQ;
+
+typedef struct
+{
+    char    Token[ONVIF_TOKEN_LEN];                     // required, Token of the audio clip to be deleted
+} tr2_DeleteAudioClip_REQ;
+
+typedef struct
+{
+    uint32  RepeatCyclesFlag : 1;                       // Indicates whether the field RepeatCycles is valid
+    uint32  Reserved         : 31;
+
+    char    Token[ONVIF_TOKEN_LEN];                     // required, Token of the audio clip to be played or stopped
+    uint32  sizeAudioOutputToken;                       // optional, sequence of elements <AudioOutputToken>
+    char    AudioOutputToken[10][ONVIF_TOKEN_LEN];      // optional, Token list of physical audio outputs
+    BOOL    Play;                                       // required, TRUE play the audio clip, FALSE stop the ongoing audio clip
+    int     RepeatCycles;                               // optional, RepeatCycles used for the current play operation
+} tr2_PlayAudioClip_REQ;
+
+typedef struct
+{
+    int     dummy;
+} tr2_GetPlayingAudioClips_REQ;
+
+typedef struct
+{
+    uint32  ConfigurationTokenFlag : 1;                 // Indicates whether the field ConfigurationToken is valid
+    uint32  Reserved               : 31;
+
+    char    ConfigurationToken[ONVIF_TOKEN_LEN];        // optional, Unique token of the multicast audio decoder configuration
+} tr2_GetMulticastAudioDecoderConfigurations_REQ;
+
+typedef struct
+{
+    uint32  ConfigurationTokenFlag : 1;                 // Indicates whether the field ConfigurationToken is valid
+    uint32  Reserved               : 31;
+
+    char    ConfigurationToken[ONVIF_TOKEN_LEN];        // optional, Unique token of the multicast audio decoder configuration
+} tr2_GetMulticastAudioDecoderConfigurationOptions_REQ;
+
+typedef struct
+{
+    onvif_MulticastAudioDecoderConfiguration Configuration; // required, Contains the modified multicast audio decoder configuration
+} tr2_SetMulticastAudioDecoderConfiguration_REQ;
+
+typedef struct
+{
+    onvif_EQPreset Configuration;                       // required, Contains the modified EQ Preset configuration
+} tr2_SetEQPresetConfiguration_REQ;
 
 // end of onvif media 2 interfaces
 

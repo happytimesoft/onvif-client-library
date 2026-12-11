@@ -152,6 +152,18 @@ typedef enum
     IPAddressFilterType_Deny = 1
 } onvif_IPAddressFilterType;
 
+typedef enum
+{
+    IPType_IPv4 = 0,
+    IPType_IPv6 = 1
+} onvif_IPType;
+
+typedef enum
+{
+    SceneOrientationMode_MANUAL = 0,
+    SceneOrientationMode_AUTO = 1
+} onvif_SceneOrientationMode;
+
 typedef enum MoveStatus 
 {
     MoveStatus_IDLE = 0, 
@@ -1017,6 +1029,40 @@ typedef struct
     uint32  Reserved                : 27;
 } onvif_Dot11Capabilities;
 
+typedef struct
+{
+    uint32  MaxContentLengthFlag : 1;                   // Indicates whether the field MaxContentLength is valid
+    uint32  TTSLanguageFlag      : 1;                   // Indicates whether the field TTSLanguage is valid
+    uint32  TTSVoiceTypeFlag     : 1;                   // Indicates whether the field TTSVoiceType is valid
+    uint32  Reserved             : 29;
+
+    int     MaxContentLength;                           // optional, Maximum length of content of a text for device to convert to an audio clip
+    char    TTSLanguage[256];                           // optional, List of supported languages
+    char    TTSVoiceType[128];                          // optional, List of supported voice types (male, female)
+} onvif_TTSCapabilities;
+
+typedef struct
+{
+    uint32  TTSCapabilitiesFlag : 1;                    // Indicates whether the field TTSCapabilities is valid
+    uint32  MaxAudioClipLimitFlag : 1;                  // Indicates whether the field MaxAudioClipLimit is valid
+    uint32  MaxAudioClipSizeFlag : 1;                   // Indicates whether the field MaxAudioClipSize is valid
+    uint32  SupportedAudioClipFormatFlag : 1;           // Indicates whether the field SupportedAudioClipFormat is valid
+    uint32  Reserved            : 28;
+
+    onvif_TTSCapabilities   TTSCapabilities;            // optional, Indicates device has TTS capability
+    int     MaxAudioClipLimit;                          // optional, Maximum number of audio clips that can be uploaded to the device
+    float   MaxAudioClipSize;                           // optional, Maximum size of the audio clip that can be uploaded, in KB
+    char    SupportedAudioClipFormat[256];              // optional, Enumerates the supported audio clip formats
+} onvif_AudioClipCapabilities;
+
+typedef struct
+{
+    uint32  MulticastAudioDecoder : 1;                  // Indicates support for multicast audio decoder
+    uint32  srtp                  : 1;                  // Indicates whether the SRTP is supported in MulticastAudioDecoder
+    uint32  IPv6                  : 1;                  // Indicates whether the IPv6 is supported in MulticastAudioDecoder
+    uint32  Reserved              : 29;
+} onvif_MulticastAudioDecoderCapabilities;
+
 typedef struct 
 {
     uint32  SnapshotUri         : 1;                    // Indicates if GetSnapshotUri is supported
@@ -1033,14 +1079,19 @@ typedef struct
                                                         //  for all other video source configuration associated with the same video source.
     uint32  WebRTCFlag          : 1;                    // Indicates whether the field WebRTC is valid
     uint32  support             : 1;                    // Indication if the device supports media service2
-    uint32  Reserved            : 23;
+    uint32  AudioClipCapabilitiesFlag : 1;              // Indicates whether the field AudioClipCapabilities is valid
+    uint32  MulticastAudioDecoderCapabilitiesFlag : 1;  // Indicates whether the field MulticastAudioDecoderCapabilities is valid
+    uint32  WebRTC_codecsFlag   : 1;                    // Indicates whether the field WebRTC_codecs is valid
+    uint32  Reserved            : 20;
     
     onvif_ProfileCapabilities       ProfileCapabilities;        // required, Media profile capabilities
     onvif_StreamingCapabilities     StreamingCapabilities;      // required, Streaming capabilities
-    onvif_MediaSigningCapabilities  MediaSigningCapabilities;   // Required, Media signing capabilities
-    
+    onvif_AudioClipCapabilities     AudioClipCapabilities;      // optional, Audio clip capabilities
+    onvif_MulticastAudioDecoderCapabilities MulticastAudioDecoderCapabilities; // optional, MulticastAudioDecoder capabilities
+
     int     WebRTC;                                     // Optional, Indicates number of supported WebRTC configurations.
-        
+    char    WebRTC_codecs[256];                         // Optional, List of supported video and audio media types as defined by IANA
+
     onvif_Version   Version;                            // required
     onvif_XAddr     XAddr;
 } onvif_MediaCapabilities2;
@@ -1800,12 +1851,61 @@ typedef struct
     int     Degree;                                     // optional, Optional parameter to configure how much degree of clockwise rotation of image  for On mode. Omitting this parameter for On mode means 180 degree rotation
 } onvif_Rotate;
 
+typedef struct
+{
+    float   x;                                          // optional, Optional horizontal offset of the lens center in normalized coordinates
+    float   y;                                          // optional, Optional vertical offset of the lens center in normalized coordinates
+} onvif_LensOffset;
+
+typedef struct
+{
+    uint32  TransmittanceFlag : 1;                      // Indicates whether the field Transmittance is valid
+    uint32  Reserved          : 31;
+
+    float   Angle;                                      // required, Angle of incidence
+    float   Radius;                                     // required, Mapping radius as a consequence of the emergent angle
+    float   Transmittance;                              // optional, Optional ray absorption at the given angle due to vignetting
+} onvif_LensProjection;
+
+typedef struct
+{
+    uint32  FocalLengthFlag : 1;                        // Indicates whether the field FocalLength is valid
+    uint32  Reserved        : 31;
+
+    onvif_LensOffset    Offset;                         // required, Offset of the lens center to the imager center in normalized coordinates
+    uint32  sizeProjection;
+    onvif_LensProjection Projection[10];                // required, Radial description of the projection characteristics
+    float   XFactor;                                    // required, Compensation of the x coordinate needed for the ONVIF normalized coordinate system
+    float   FocalLength;                                // optional, Optional focal length of the optical system
+} onvif_LensDescription;
+
+typedef struct
+{
+    uint32  OrientationFlag : 1;                        // Indicates whether the field Orientation is valid
+    uint32  Reserved        : 31;
+
+    onvif_SceneOrientationMode Mode;                    // required, Parameter to assign the way the camera determines the scene orientation
+    char    Orientation[64];                            // optional, Assigned or determined scene orientation based on the Mode
+} onvif_SceneOrientation;
+
+typedef struct
+{
+    uint32  SceneOrientationFlag : 1;                   // Indicates whether the field SceneOrientation is valid
+    uint32  Reserved             : 31;
+
+    uint32  sizeLensDescription;
+    onvif_LensDescription LensDescription[10];          // optional, Optional element describing the geometric lens distortion
+    onvif_SceneOrientation SceneOrientation;            // optional, Optional element describing the scene orientation
+} onvif_VideoSourceConfigurationExtension2;
+
 typedef struct 
 {
-    uint32  RotateFlag  : 1;                            // Indicates whether the field Rotate is valid
-    uint32  Reserved    : 31;
+    uint32  RotateFlag    : 1;                          // Indicates whether the field Rotate is valid
+    uint32  ExtensionFlag : 1;                          // Indicates whether the field Extension is valid
+    uint32  Reserved      : 30;
     
     onvif_Rotate    Rotate;                             // optional, Optional element to configure rotation of captured image
+    onvif_VideoSourceConfigurationExtension2 Extension; // optional, Optional element describing the lens and scene orientation
 } onvif_VideoSourceConfigurationExtension;
 
 typedef struct
@@ -1856,10 +1956,18 @@ typedef struct
 
 typedef struct
 {
-    uint32  RotateFlag  : 1;                            // Indicates whether the field Rotate is valid
-    uint32  Reserved    : 31;
+    uint32  sizeSceneOrientationMode;
+    onvif_SceneOrientationMode SceneOrientationMode[10]; // optional, Scene orientation modes supported by the device for this configuration
+} onvif_VideoSourceConfigurationOptionsExtension2;
+
+typedef struct
+{
+    uint32  RotateFlag    : 1;                          // Indicates whether the field Rotate is valid
+    uint32  ExtensionFlag : 1;                          // Indicates whether the field Extension is valid
+    uint32  Reserved      : 30;
     
     onvif_RotateOptions     Rotate;                     // optional, Options of parameters for Rotation feature
+    onvif_VideoSourceConfigurationOptionsExtension2 Extension; // optional
 } onvif_VideoSourceConfigurationOptionsExtension;
 
 typedef struct
@@ -1912,7 +2020,9 @@ typedef struct
 
 typedef struct
 {
+    onvif_IPType    Type;                               // required, Indicates if the address is an IPv4 or IPv6 address
     char    IPv4Address[32];                            // required, The multicast address
+    char    IPv6Address[64];                            // optional, IPv6 multicast address
     int     Port;                                       // required, The RTP mutlicast destination port. A device may support RTCP. In this case the port value shall be even to allow the corresponding RTCP stream to be mapped
                                                         //  to the next higher (odd) destination port number as defined in the RTSP specification
     int     TTL;                                        // required, In case of IPv6 the TTL value is assumed as the hop limit. Note that for IPV6 and administratively scoped IPv4 multicast the primary use for hop limit / TTL is 
@@ -1925,7 +2035,8 @@ typedef struct
     uint32  RateControlFlag : 1;                        // Indicates whether the field RateControl is valid
     uint32  MPEG4Flag       : 1;                        // Indicates whether the field MPEG4 is valid
     uint32  H264Flag        : 1;                        // Indicates whether the field H264 is valid
-    uint32  Reserved        : 29;
+    uint32  GuaranteedFrameRate : 1;                    // optional, Indicates that the frame rate is a fixed value rather than an upper limit
+    uint32  Reserved        : 28;
     
     char    Name[ONVIF_NAME_LEN];                       // required, User readable name. Length up to 64 characters
     int     UseCount;                                   // required, Number of internal references currently using this configuration. This parameter is read-only and cannot be changed by a set request
@@ -1973,6 +2084,12 @@ typedef struct
     
     char    SourceToken[ONVIF_TOKEN_LEN];               // required, Token of the Audio Source the configuration applies to
 } onvif_AudioSourceConfiguration;
+
+typedef struct
+{
+    uint32  sizeInputTokensAvailable;
+    char    InputTokensAvailable[10][ONVIF_TOKEN_LEN];  // required, Tokens of the physical Audio inputs
+} onvif_AudioSourceConfigurationOptions;
 
 typedef struct _AudioSourceConfigurationList
 {    
@@ -2090,7 +2207,8 @@ typedef struct
     uint32  MPEG4Flag       : 1;                        // Indicates whether the field MPEG4 is valid
     uint32  H264Flag        : 1;                        // Indicates whether the field H264 is valid
     uint32  ExtensionFlag   : 1;                        // Indicates whether the field Extension is valid
-    uint32  Reserved        : 28;                
+    uint32  GuaranteedFrameRateSupported : 1;           // optional, Indicates the support for the GuaranteedFrameRate attribute
+    uint32  Reserved        : 27;                
     
     onvif_IntRange      QualityRange;                   // required, Range of the quality values. A high value means higher quality
     
@@ -2105,7 +2223,8 @@ typedef struct
 {
     uint32  Status          : 1;                        // required, True if the metadata stream shall contain the PTZ status (IDLE, MOVING or UNKNOWN)
     uint32  Position        : 1;                        // required, True if the metadata stream shall contain the PTZ position 
-    uint32  Reserved        : 30;
+    uint32  FieldOfView     : 1;                        // Optional, True if the metadata stream shall contain the field-of-view information
+    uint32  Reserved        : 29;
 } onvif_PTZFilter;
 
 typedef struct 
@@ -2129,16 +2248,31 @@ typedef struct
     char    CompressionType[4][32];                     // optional, List of supported metadata compression type. Its options shall be chosen from tt:MetadataCompressionType
 }  onvif_MetadataConfigurationOptionsExtension;
 
+typedef struct {
+    BOOL    SensorIDFilterSupported;                    // Required, True if the device supports filtering sensor data by SensorID
+    BOOL    TypeFilterSupported;                        // Required, True if the device supports filtering sensor data by Type
+} onvif_SensorDataFilterOptions;
+
 typedef struct 
 {
     uint32  GeoLocation     : 1;                        // Optional, True if the device is able to stream the Geo Located positions of each target
+    uint32  SensorDataFilterOptionsFlag : 1;            // Indicates whether the field SensorDataFilterOptions is valid
     uint32  ExtensionFlag   : 1;                        // Indicates whether the field Extension is valid
-    uint32  Reserved        : 30;
+    uint32  MaxContentFilterSizeFlag : 1;               // Indicates whether the field MaxContentFilterSize is valid
+    uint32  SecureStreamingProtocolAlgorithmsFlag : 1;  // Indicates whether the field SecureStreamingProtocolAlgorithms is valid
+    uint32  Reserved        : 27;
     
     onvif_PTZStatusFilterOptions PTZStatusFilterOptions;// required, This message contains the metadata configuration options. If a metadata configuration is specified, 
                                                         //   the options shall concern that particular configuration. If a media profile is specified, the options shall be compatible with that media profile. 
                                                         //   If no tokens are specified, the options shall be considered generic for the device
+    onvif_SensorDataFilterOptions SensorDataFilterOptions;  // Optional, Optional element indicating the sensor data filtering capabilities of the device
     onvif_MetadataConfigurationOptionsExtension Extension;  // Optional
+    int     MaxContentFilterSize;                       // Optional, A device signalling support for content filtering shall support expressions with the provided expression size
+    char    SecureStreamingProtocolAlgorithms[256];     // Optional, If secure RTSP streaming is supported, this shall return the list of supported cryptographic algorithms
+                                                        //  NONE
+                                                        //  AES_CM_128_HMAC_SHA1_80
+                                                        //  AEAD_AES_128_GCM
+                                                        //  AEAD_AES_256_GCM
 } onvif_MetadataConfigurationOptions;
 
 typedef struct
@@ -2437,12 +2571,25 @@ typedef struct
     uint32  MoveRampFlag            : 1;                // Indicates whether the field MoveRamp is valid
     uint32  PresetRampFlag          : 1;                // Indicates whether the field PresetRamp is valid
     uint32  PresetTourRampFlag      : 1;                // Indicates whether the field PresetTourRamp is valid
-    uint32  Reserved                : 24;
+    uint32  DefaultAbsolutePantTiltPositionSpaceFlag : 1;   // Indicates whether the field DefaultAbsolutePantTiltPositionSpace is valid
+    uint32  DefaultAbsoluteZoomPositionSpaceFlag : 1;       // Indicates whether the field DefaultAbsoluteZoomPositionSpace is valid
+    uint32  DefaultRelativePanTiltTranslationSpaceFlag : 1; // Indicates whether the field DefaultRelativePanTiltTranslationSpace is valid
+    uint32  DefaultRelativeZoomTranslationSpaceFlag : 1;    // Indicates whether the field DefaultRelativeZoomTranslationSpace is valid
+    uint32  DefaultContinuousPanTiltVelocitySpaceFlag : 1;  // Indicates whether the field DefaultContinuousPanTiltVelocitySpace is valid
+    uint32  DefaultContinuousZoomVelocitySpaceFlag : 1;     // Indicates whether the field DefaultContinuousZoomVelocitySpace is valid
+    uint32  Reserved                : 18;
     
     char    Name[ONVIF_NAME_LEN];                       // required 
     int     UseCount;                                   // required 
     char    token[ONVIF_TOKEN_LEN];                     // required 
     char    NodeToken[ONVIF_TOKEN_LEN];                 // required, A mandatory reference to the PTZ Node that the PTZ Configuration belongs to
+
+    char    DefaultAbsolutePantTiltPositionSpace[256]; // optional, URI of the default absolute Pan/Tilt position space
+    char    DefaultAbsoluteZoomPositionSpace[256];      // optional, URI of the default absolute zoom position space
+    char    DefaultRelativePanTiltTranslationSpace[256];// optional, URI of the default relative Pan/Tilt translation space
+    char    DefaultRelativeZoomTranslationSpace[256];   // optional, URI of the default relative zoom translation space
+    char    DefaultContinuousPanTiltVelocitySpace[256]; // optional, URI of the default continuous Pan/Tilt velocity space
+    char    DefaultContinuousZoomVelocitySpace[256];    // optional, URI of the default continuous zoom velocity space
     
     onvif_PTZSpeed      DefaultPTZSpeed;                // optional, If the PTZ Node supports absolute or relative PTZ movements, it shall specify corresponding default Pan/Tilt and Zoom speeds
     int                 DefaultPTZTimeout;              // optional, If the PTZ Node supports continuous movements, it shall specify a default timeout, after which the movement stops 
@@ -2578,11 +2725,13 @@ typedef struct
 typedef struct 
 {
     uint32  PTControlDirectionFlag  : 1;                // Indicates whether the field PTControlDirection is valid
-    uint32  Reserved                : 31;
+    uint32  PTZRampsFlag            : 1;                // Indicates whether the field PTZRamps is valid
+    uint32  Reserved                : 30;
 
     onvif_PTZSpaces Spaces;                             // required, 
     onvif_IntRange  PTZTimeout;                         // required, A timeout Range within which Timeouts are accepted by the PTZ Node
     onvif_PTControlDirectionOptions PTControlDirection; // optional,  
+    onvif_IntList   PTZRamps;                           // optional, The optional acceleration ramp list
 } onvif_PTZConfigurationOptions;
 
 typedef struct _PTZConfigurationList
@@ -3996,6 +4145,14 @@ typedef struct
     onvif_EventFilterItem   MessageContent[5];
 } onvif_EventFilter;
 
+typedef struct
+{
+    uint32  sizeSensorID;
+    char    SensorID[4][32];                            // Optional, List of SensorID values to include in the metadata stream. If not specified or empty, all sensor IDs are included (unless other filters exclude them)
+    uint32  sizeType;
+    char    Type[4][32];                                // Optional, List of sensor Type values to include in the metadata stream. If not specified or empty, all sensor types are included (unless other filters exclude them)
+} onvif_SensorDataFilter;
+
 typedef struct 
 {
     uint32  AnalyticsFlag   : 1;                        // Indicates whether the field Analytics is valid
@@ -4003,14 +4160,16 @@ typedef struct
     uint32  EventsFlag      : 1;                        // Indicates whether the field Events is valid
     uint32  CompressionTypeFlag : 1;                    // Indicates whether the field CompressionType is valid
     uint32  AnalyticsEngineConfigurationFlag : 1;       // Indicates whether the field AnalyticsEngineConfiguration is valid
+    uint32  SensorDataFlag  : 1;                        // Indicates whether the field SensorData is valid
+    uint32  Analytics       : 1;                        // optional, Defines whether the streamed metadata will include metadata from the analytics engines (video, cell motion, audio etc.) 
     uint32  GeoLocation     : 1;                        // Optional parameter to configure if the metadata stream shall contain the Geo Location coordinates of each target
     uint32  ShapePolygon    : 1;                        // Optional parameter to configure if the generated metadata stream should contain shape information as polygon
-    uint32  Reserved        : 25;
+    uint32  SecureStreamingProtocolAlgorithmFlag : 1;   // Indicates whether the field SecureStreamingProtocolAlgorithm is valid
+    uint32  Reserved        : 22;
     
     char    Name[ONVIF_NAME_LEN];                       // required , User readable name. Length up to 64 characters
     int     UseCount;                                   // required, Number of internal references currently using this configuration. This parameter is read-only and cannot be changed by a set request 
     char    token[ONVIF_TOKEN_LEN];                     // required, Token that uniquely refernces this configuration. Length up to 64 characters 
-    BOOL    Analytics;                                  // optional, Defines whether the streamed metadata will include metadata from the analytics engines (video, cell motion, audio etc.) 
     int     SessionTimeout;                             // required, The rtsp session timeout for the related audio stream, unit is second
     char    CompressionType[100];                       // optional, Optional parameter to configure compression type of Metadata payload. Use values from enumeration MetadataCompressionType
                                                         //  None,GZIP,EXI
@@ -4023,6 +4182,11 @@ typedef struct
                                                         //  To get only some events: Include the Events element and include a filter in the element.
     onvif_MulticastConfiguration    Multicast;          // required, defines the multicast settings that could be used for video streaming
     onvif_AnalyticsEngineConfiguration  AnalyticsEngineConfiguration;   //optional, Defines whether the streamed metadata will include metadata from the analytics engines (video, cell motion, audio etc.)
+    onvif_SensorDataFilter  SensorData;                 // Optional, Optional element to configure which sensor data is to include in the metadata stream.
+    char    SecureStreamingProtocolAlgorithm[32];       // Optional, Defines the cryptographic algorithm to use
+                                                        //  AES_CM_128_HMAC_SHA1_80
+                                                        //  AEAD_AES_128_GCM
+                                                        //  AEAD_AES_256_GCM
 } onvif_MetadataConfiguration;
 
 typedef struct _MetadataConfigurationList
@@ -4354,8 +4518,32 @@ typedef struct _AudioOutputList
     onvif_AudioOutput   AudioOutput;
 } AudioOutputList;
 
+typedef struct
+{
+    int     CenterFrequency;                            // required, The center frequency of the band in hertz
+    float   Decibel;                                    // required, Decibel value associated with the center frequency
+} onvif_FrequencyDecibelPair;
+
+typedef struct
+{
+    uint32  ScheduleTokenFlag : 1;                      // Indicates whether the field ScheduleToken is valid
+    uint32  Reserved          : 31;
+
+    char    Token[ONVIF_TOKEN_LEN];                     // required, Unique identifier for the preset
+    char    Name[ONVIF_NAME_LEN];                       // required, Preset name
+    BOOL    isDefault;                                  // required, Indicates whether the EQ preset is designated as the default
+    char    ScheduleToken[ONVIF_TOKEN_LEN];             // optional, Optional schedule token
+    BOOL    isFrequencyDecibelEditable;                 // required, Indicates whether the device allows changing the decibel level for frequencies
+    uint32  sizeFrequencyDecibelPair;
+    onvif_FrequencyDecibelPair FrequencyDecibelPair[10];// optional, List of frequency decibel pairs
+} onvif_EQPreset;
+
 typedef struct 
 {
+    uint32  EQPresetScheduleSupportFlag : 1;            // Indicates whether the field EQPresetScheduleSupport is valid
+    uint32  EQPresetsFlag               : 1;            // Indicates whether the field EQPresets is valid
+    uint32  Reserved                    : 30;
+
     uint32  sizeOutputTokensAvailable;                    
     char    OutputTokensAvailable[5][ONVIF_TOKEN_LEN];  // required, Tokens of the physical Audio outputs (typically one)
     uint32  sizeSendPrimacyOptions;
@@ -4365,6 +4553,9 @@ typedef struct
                                                         //  www.onvif.org/ver20/HalfDuplex/Auto
 
     onvif_IntRange  OutputLevelRange;                   // required, Minimum and maximum level range supported for this Output
+    BOOL    EQPresetScheduleSupport;                    // optional, Indicates whether the EQ preset schedule is supported
+    uint32  sizeEQPresets;
+    onvif_EQPreset EQPresets[10];                       // optional, List of supported EQ presets
 } onvif_AudioOutputConfigurationOptions;
 
 typedef struct 
@@ -4532,12 +4723,15 @@ typedef struct
     uint32  FrameRatesSupportedFlag      : 1;           // Indicates whether the field FrameRatesSupported is valid
     uint32  ProfilesSupportedFlag        : 1;           // Indicates whether the field ProfilesSupported is valid
     uint32  MaxAnchorFrameDistanceFlag   : 1;           // Indicates whether the field MaxAnchorFrameDistance is valid
+    uint32  SecureStreamingProtocolAlgorithmsFlag : 1;  // Indicates whether the field SecureStreamingProtocolAlgorithms is valid
     uint32  ConstantBitRateSupported     : 1;           // optional, Signal whether enforcing constant bitrate is supported
-    uint32  GuaranteedFrameRateSupported : 1;           // Indicates the support for the GuaranteedFrameRate attribute on the VideoEncoder2Configuration element
-    uint32  Reserved                     : 26;
+    uint32  AverageBitRateSupported      : 1;           // optional, Signal whether enforcing average bitrate is supported
+    uint32  GuaranteedFrameRateSupported : 1;           // optional, Indicates the support for the GuaranteedFrameRate attribute on the VideoEncoder2Configuration element
+    uint32  SigningSupported             : 1;           // optional, Indicates the support for signing according to the Media Signing Specification
+    uint32  Reserved                     : 23;
     
     char    Encoding[64];                               // required, Mime name of the supported Video format
-                                                        //  JPEG, MP4V-ES, H264, H265
+                                                        //  JPEG, MP4V-ES/MPV4-ES, H264, H265
 
     onvif_VideoEncoding     VideoEncoding;              // media server 1 field
 
@@ -4558,6 +4752,11 @@ typedef struct
                                                         //  Main10          <!-- H265 Main 10 -->
                                                         //  Extended        <!-- H264 Extended -->
                                                         //  High            <!-- H264 High -->
+    char    SecureStreamingProtocolAlgorithms[256];     // If secure RTSP streaming is supported, this shall return the list of supported cryptographic algorithms
+                                                        //  NONE
+                                                        //  AES_CM_128_HMAC_SHA1_80
+                                                        //  AEAD_AES_128_GCM
+                                                        //  AEAD_AES_256_GCM
 } onvif_VideoEncoder2ConfigurationOptions;
 
 typedef struct _VideoEncoder2ConfigurationOptionsList
@@ -4570,10 +4769,12 @@ typedef struct _VideoEncoder2ConfigurationOptionsList
 typedef struct 
 {
     uint32  ConstantBitRateFlag : 1;                    // Indicates whether the field ConstantBitRate is valid
-    uint32  Reserved            : 31;
+    uint32  AverageBitRateFlag  : 1;                    // Indicates whether the field AverageBitRate is valid
+    uint32  Reserved            : 30;
     
     float   FrameRateLimit;                             // required, Desired frame rate in fps. The actual rate may be lower due to e.g. performance limitations
     int     BitrateLimit;                               // required, the maximum output bitrate in kbps
+    int     AverageBitRate;                             // optional, The target average output bitrate in kbps. If set to 0, AverageBitRate is ignored
     BOOL    ConstantBitRate;                            // optional, Enforce constant bitrate
 
     int     EncodingInterval;                           // required, The media server field
@@ -4590,14 +4791,15 @@ typedef struct
                                                         //  and that the video encoder shall prioritize frame rate over all other adaptable
                                                         //  configuration values such as bitrate.  Default is false.
     uint32  Signed          : 1;                        // Indicates if this stream will be signed according to the Media Signing Specification
-    uint32  Reserved        : 25;
+    uint32  SecureStreamingProtocolAlgorithmFlag : 1;   // Indicates whether the field SecureStreamingProtocolAlgorithm is valid
+    uint32  Reserved        : 24;
     
     char    Name[ONVIF_NAME_LEN];                       // required
     int     UseCount;                                   // required
     char    token[ONVIF_TOKEN_LEN];                     // required
     char    Encoding[64];                               // required, onvif media 2 service filed.
                                                         //  Mime name of the supported video format.
-                                                        //  JPEG, MP4V-ES, H264, H265
+                                                        //  JPEG, MP4V-ES/MPV4-ES, H264, H265
     onvif_VideoEncoding             VideoEncoding;      // required, onvif media 1 service field. To be compatible with onvif media 1 service.
     
     onvif_VideoResolution           Resolution;         // required, Configured video resolution
@@ -4618,8 +4820,11 @@ typedef struct
                                                         //  Extended        <!-- H264 Extended -->
                                                         //  High            <!-- H264 High -->
 
-    int     AnchorFrameDistance;                        // Distance between anchor frames of type I-Frame and P-Frame. '1' indicates no B-Frames, '2' indicates that every 2nd frame is encoded as B-Frame, '3' indicates a structure like IBBPBBP..., etc.
-    
+    int     AnchorFrameDistance;                        // Optional, Distance between anchor frames of type I-Frame and P-Frame. '1' indicates no B-Frames, '2' indicates that every 2nd frame is encoded as B-Frame, '3' indicates a structure like IBBPBBP..., etc.
+    char    SecureStreamingProtocolAlgorithm[32];       // Optional, Defines the cryptographic algorithm to use
+                                                        //  AES_CM_128_HMAC_SHA1_80
+                                                        //  AEAD_AES_128_GCM
+                                                        //  AEAD_AES_256_GCM
     int     SessionTimeout;                             // required, the media service field
 } onvif_VideoEncoder2Configuration;
 
@@ -4633,7 +4838,8 @@ typedef struct _VideoEncoder2ConfigurationList
 typedef struct 
 {
     uint32  MulticastFlag   : 1;                        // Indicates whether the field Multicast is valid
-    uint32  Reserved        : 31;
+    uint32  SecureStreamingProtocolAlgorithmFlag : 1;   // Indicates whether the field SecureStreamingProtocolAlgorithm is valid
+    uint32  Reserved        : 30;
     
     char    Name[ONVIF_NAME_LEN];                       // required
     int     UseCount;                                   // required
@@ -4647,18 +4853,29 @@ typedef struct
     onvif_MulticastConfiguration    Multicast;          // optional, Optional multicast configuration of the audio stream
     int     Bitrate;                                    // required, The output bitrate in kbps
     int     SampleRate;                                 // required, The output sample rate in kHz
-
+    char    SecureStreamingProtocolAlgorithm[32];       // Optional, Defines the cryptographic algorithm to use
+                                                        //  AES_CM_128_HMAC_SHA1_80
+                                                        //  AEAD_AES_128_GCM
+                                                        //  AEAD_AES_256_GCM
     int     SessionTimeout;                             // required, the media service field
 } onvif_AudioEncoder2Configuration;
 
 typedef struct 
 {
+    uint32  SecureStreamingProtocolAlgorithmsFlag : 1;  // Indicates whether the field SecureStreamingProtocolAlgorithms is valid
+    uint32  Reserved                     : 31;
+
     char    Encoding[32];                               // required, Mime name of the supported audio format
                                                         //  PCMU, G726, MP4A-LATM(AAC)
     onvif_AudioEncoding AudioEncoding;                  // media server 1 field
     
     onvif_IntList   BitrateList;                        // required, List of supported bitrates in kbps for the specified Encoding
     onvif_IntList   SampleRateList;                     // required, List of supported Sample Rates in kHz for the specified Encoding
+    char    SecureStreamingProtocolAlgorithms[256];     // Optional, If secure RTSP streaming is supported, this shall return the list of supported cryptographic algorithms
+                                                        //  NONE
+                                                        //  AES_CM_128_HMAC_SHA1_80
+                                                        //  AEAD_AES_128_GCM
+                                                        //  AEAD_AES_256_GCM
 } onvif_AudioEncoder2ConfigurationOptions;
 
 typedef struct _AudioEncoder2ConfigurationOptionsList
@@ -4753,6 +4970,14 @@ typedef struct _AudioDecoderConfigurationList
     onvif_AudioDecoderConfiguration         Configuration;
 } AudioDecoderConfigurationList;
 
+typedef struct
+{
+    onvif_ReceiverMode  Mode;                           // required, connection modes
+    char                MediaUri[256];                  // required, Details of the URI to which the receiver should connect
+    onvif_StreamSetup   StreamSetup;                    // required, Stream connection parameters
+    char                token[ONVIF_TOKEN_LEN];         // optional, Reference token of the receiver configuration
+} onvif_ReceiverConfiguration;
+
 typedef struct 
 {
     uint32  VideoSourceFlag     : 1;                    // Indicates whether the field VideoSource is valid
@@ -4764,7 +4989,8 @@ typedef struct
     uint32  MetadataFlag        : 1;                    // Indicates whether the field Metadata is valid
     uint32  AudioOutputFlag     : 1;                    // Indicates whether the field AudioOutput is valid
     uint32  AudioDecoderFlag    : 1;                    // Indicates whether the field AudioDecoder is valid    
-    uint32  Reserved            : 23;
+    uint32  ReceiverFlag        : 1;                    // Indicates whether the field Receiver is valid
+    uint32  Reserved            : 22;
     
     onvif_VideoSourceConfiguration      VideoSource;    // optional, Optional configuration of the Video input
     onvif_AudioSourceConfiguration      AudioSource;    // optional, Optional configuration of the Audio input
@@ -4775,6 +5001,7 @@ typedef struct
     onvif_MetadataConfiguration         Metadata;       // optional, Optional configuration of the metadata stream
     onvif_AudioOutputConfiguration      AudioOutput;    // optional, Optional configuration of the Audio output
     onvif_AudioDecoderConfiguration     AudioDecoder;   // optional, Optional configuration of the Audio decoder
+    onvif_ReceiverConfiguration         Receiver;       // optional, Optional configuration of the Receiver
 } onvif_ConfigurationSet;
 
 typedef struct 
@@ -4865,6 +5092,150 @@ typedef struct _WebRTCConfigurationList
 
     onvif_WebRTCConfiguration  Configuration;
 } WebRTCConfigurationList;
+
+typedef struct
+{
+    uint32  RepeatIntervalFlag  : 1;                    // Indicates whether the field RepeatInterval is valid
+    uint32  AudioOutputLevelFlag : 1;                   // Indicates whether the field AudioOutputLevel is valid
+    uint32  ScheduleTokenFlag   : 1;                    // Indicates whether the field ScheduleToken is valid
+    uint32  Reserved            : 29;
+
+    BOOL    Enabled;                                    // required, Enables/disables the audio clip
+    char    Name[ONVIF_NAME_LEN];                       // required, Name of the audio clip
+    uint32  sizeAudioOutputToken;                       // optional, sequence of elements <AudioOutputToken>
+    char    AudioOutputToken[10][ONVIF_TOKEN_LEN];      // optional, Token list of physical audio outputs
+    char    Type[64];                                   // required, Format of the audio clip
+    int     RepeatCycles;                               // required, The number of times the audio clip can be repeated
+    int     RepeatInterval;                             // optional, Time interval, in seconds, between audio clips when repeated
+    int     AudioOutputLevel;                           // optional, Level to control the volume of the audio clip
+    char    ScheduleToken[ONVIF_TOKEN_LEN];             // optional, Schedule token associated with the audio clip configuration
+} onvif_AudioClip;
+
+typedef struct _AudioClipList
+{
+    struct _AudioClipList * next;
+
+    char    token[ONVIF_TOKEN_LEN];                     // required, Unique identifier of the audio clip
+    char *  data;                                       // optional, uploaded audio clip content
+    uint32  data_len;                                   // optional, length of the uploaded audio clip content
+    onvif_AudioClip AudioClip;
+} AudioClipList;
+
+typedef struct
+{
+    char    Content[256];                               // required, Content of the audio clip
+    char    Language[32];                               // required, Language used for TTS audio clip playback
+    char    VoiceType[32];                              // required, Voice type used for TTS audio clip playback
+} onvif_TTSAudio;
+
+typedef struct
+{
+    char    Token[ONVIF_TOKEN_LEN];                     // required, Unique token associated with the audio clip
+    onvif_AudioClip Configuration;                      // required, Configuration of the audio clip
+} onvif_GetAudioClipsResponseItem;
+
+typedef struct _GetAudioClipsResponseItemList
+{
+    struct _GetAudioClipsResponseItemList * next;
+
+    onvif_GetAudioClipsResponseItem AudioClipItem;
+} GetAudioClipsResponseItemList;
+
+typedef struct
+{
+    char    Token[ONVIF_TOKEN_LEN];                     // required, Unique token associated with the audio clip
+    char    Name[ONVIF_NAME_LEN];                       // required, Name of the audio clip
+    uint32  sizeAudioOutputToken;                       // sequence of elements <AudioOutputToken>
+    char    AudioOutputToken[10][ONVIF_TOKEN_LEN];      // required, Token list of physical audio outputs
+    int     AudioOutputLevel;                           // required, Output level to control the volume of the audio clip
+    int     RepeatsLeft;                                // required, Number of repeat cycles left while playing the audio clip
+} onvif_PlayingAudioClips;
+
+typedef struct _PlayingAudioClipsList
+{
+    struct _PlayingAudioClipsList * next;
+
+    onvif_PlayingAudioClips PlayingAudioClips;
+} PlayingAudioClipsList;
+
+typedef struct
+{
+    uint32  SourceSpecificMulticastFlag : 1;            // Indicates whether the field SourceSpecificMulticast is valid
+    uint32  Reserved            : 31;
+
+    char    Address[32];                                // required, The multicast address
+    int     Port;                                       // required, The RTP multicast destination port
+    int     TTL;                                        // required, The TTL / hop limit
+    uint32  sizeInterfaceToken;                         // optional, sequence of elements <InterfaceToken>
+    char    InterfaceToken[10][ONVIF_TOKEN_LEN];        // optional, Token of the network interface on the device
+    char    SourceSpecificMulticast[32];                // optional, Source-specific multicast address
+} onvif_MulticastReceiverConfiguration;
+
+typedef struct
+{
+    char    SRTPPSK[256];                               // required, SRTP pre-shared key represented as a hexadecimal string
+    int     ROCExtMapID;                                // required, RTP header extension ID used to identify the ROC extension
+    char    SecureStreamingProtocolAlgorithm[64];       // optional, Cryptographic algorithm when using SRTP
+} onvif_SRTPPreShared;
+
+typedef struct
+{
+    uint32  MediaFormatParametersFlag : 1;              // Indicates whether the field MediaFormatParameters is valid
+    uint32  SRTPPreSharedParametersFlag : 1;            // Indicates whether the field SRTPPreSharedParameters is valid
+    uint32  Reserved            : 30;
+
+    char    Name[ONVIF_NAME_LEN];                       // required
+    int     UseCount;                                   // required
+    char    token[ONVIF_TOKEN_LEN];                     // required
+    BOOL    Enable;                                     // required, Indicates whether the Multicast Audio Decoder is enabled or disabled
+    uint32  sizeAudioOutputToken;                       // optional, sequence of elements <AudioOutputToken>
+    char    AudioOutputToken[10][ONVIF_TOKEN_LEN];      // optional, Token of the physical Audio output
+    char    Encoding[32];                               // required, Specifies the encoding type according to IANA media types
+    int     Bitrate;                                    // required, The bitrate of the audio stream in bits per second
+    int     SamplingRate;                               // required, The sampling rate of the audio stream in kHz
+    onvif_MulticastReceiverConfiguration Multicast;     // required, Contains configuration details for multicast settings
+    int     RTPPayloadType;                             // required, Defines the RTP payload type used for the audio stream
+    int     Priority;                                   // required, Indicates the priority level when multiple configurations are active
+    char    MediaFormatParameters[256];                 // optional, Optional media format parameters as specified in SDP
+    onvif_SRTPPreShared SRTPPreSharedParameters;        // optional, Optional configuration parameters for SRTP pre-shared key usage
+} onvif_MulticastAudioDecoderConfiguration;
+
+typedef struct _MulticastAudioDecoderConfigurationList
+{
+    struct _MulticastAudioDecoderConfigurationList * next;
+
+    onvif_MulticastAudioDecoderConfiguration Configuration;
+} MulticastAudioDecoderConfigurationList;
+
+typedef struct
+{
+    uint32  RTPPayloadTypeFlag : 1;                     // Indicates whether the field RTPPayloadType is valid
+    uint32  Reserved            : 31;
+
+    char    Encoding[32];                               // required, Audio Media Subtype for the audio format
+    onvif_IntList   BitrateList;                        // required, List of supported bitrates in kbps for the specified Encoding
+    onvif_IntList   SampleRateList;                     // required, List of supported Sample Rates in kHz for the specified Encoding
+    int     RTPPayloadType;                             // optional, Optional element for specifying the RTP payload type
+} onvif_AudioDecoder2Options;
+
+typedef struct
+{
+    uint32  SecureStreamingProtocolAlgorithmsFlag : 1;  // Indicates whether the field SecureStreamingProtocolAlgorithms is valid
+    uint32  Reserved            : 31;
+
+    onvif_AudioDecoder2Options  EncodingOptions;        // required, Supported encoding options for the multicast audio decoder
+    onvif_IntRange              PriorityRange;          // required, Specifies the priority range as an integer
+    uint32  sizeAudioOutputTokens;                      // optional, sequence of elements <AudioOutputTokens>
+    char    AudioOutputTokens[10][ONVIF_TOKEN_LEN];     // optional, List of physical Audio output tokens
+    char    SecureStreamingProtocolAlgorithms[256];     // optional, List of supported cryptographic algorithms
+} onvif_MulticastAudioDecoderConfigurationOptions;
+
+typedef struct _MulticastAudioDecoderConfigurationOptionsList
+{
+    struct _MulticastAudioDecoderConfigurationOptionsList * next;
+
+    onvif_MulticastAudioDecoderConfigurationOptions Options;
+} MulticastAudioDecoderConfigurationOptionsList;
 
 // MEDIA2 Define End
 
@@ -5387,13 +5758,6 @@ typedef struct _SpecialDayGroupList
 
 typedef struct 
 {
-    onvif_ReceiverMode  Mode;                           // required, connection modes
-    char                MediaUri[256];                  // required, Details of the URI to which the receiver should connect
-    onvif_StreamSetup   StreamSetup;                    // required, Stream connection parameters
-} onvif_ReceiverConfiguration;
-
-typedef struct 
-{
     char    Token[ONVIF_TOKEN_LEN];                     // required, Unique identifier of the receiver
     
     onvif_ReceiverConfiguration Configuration;          // required, Describes the configuration of the receiver
@@ -5839,6 +6203,12 @@ HT_API onvif_ReceiverState              onvif_StringToReceiverState(const char *
 
 HT_API const char *                     onvif_IPAddressFilterTypeToString(onvif_IPAddressFilterType type);
 HT_API onvif_IPAddressFilterType        onvif_StringToIPAddressFilterType(const char * str);
+
+HT_API const char *                     onvif_IPTypeToString(onvif_IPType type);
+HT_API onvif_IPType                     onvif_StringToIPType(const char * str);
+
+HT_API const char *                     onvif_SceneOrientationModeToString(onvif_SceneOrientationMode mode);
+HT_API onvif_SceneOrientationMode       onvif_StringToSceneOrientationMode(const char * str);
 
 HT_API const char *                     onvif_PanDirectionToString(onvif_PanDirection dir);
 HT_API onvif_PanDirection               onvif_StringToPanDirection(const char * str);

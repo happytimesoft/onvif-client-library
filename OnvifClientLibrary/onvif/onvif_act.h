@@ -222,6 +222,17 @@ typedef enum
     etr2CreateMask,
     etr2DeleteMask,
     etr2GetMaskOptions,
+    etr2GetAudioClips,
+    etr2AddAudioClip,
+    etr2AddTTSAudioClip,
+    etr2SetAudioClip,
+    etr2DeleteAudioClip,
+    etr2PlayAudioClip,
+    etr2GetPlayingAudioClips,
+    etr2GetMulticastAudioDecoderConfigurations,
+    etr2GetMulticastAudioDecoderConfigurationOptions,
+    etr2SetMulticastAudioDecoderConfiguration,
+    etr2SetEQPresetConfiguration,
 
     // onvif ptz service interfaces
     eptzGetServiceCapabilities,

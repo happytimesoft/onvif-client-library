@@ -1,0 +1,17 @@
+# Visual Studio build output
+Debug/
+Release/
+.vs/
+ipch/
+*.user
+*.suo
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.tlog
+*.log
