@@ -264,10 +264,10 @@ int main(int argc, char* argv[])
 
     sys_os_wait_thread(&g_thread);
 
-    onvif_free_device(&g_device); 
+    onvif_free_device(&g_device);
 
     onvif_event_deinit();
-    
+
     http_msg_buf_deinit();
     sys_buf_deinit();
 

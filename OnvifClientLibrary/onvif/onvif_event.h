@@ -109,6 +109,14 @@ HT_API void onvif_set_event_notify_cb(onvif_event_notify_cb cb, void * pdata);
 HT_API void onvif_set_subscribe_disconnect_cb(onvif_subscribe_disconnect_cb cb, void * pdata);
 
 /**
+ * lock/unlock event notify callback mutex
+ *
+ * held while the notify callback runs, so device event lists can be accessed safely
+ */
+HT_API void onvif_event_notify_lock();
+HT_API void onvif_event_notify_unlock();
+
+/**
  * event notify handler, called by http_soap_process
  */
 HT_API void onvif_event_notify(HTTPCLN * p_user, HTTPMSG * rx_msg, XMLN * p_xml);

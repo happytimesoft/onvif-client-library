@@ -251,10 +251,10 @@ int main(int argc, char* argv[])
         sleep(1);
     }
 
-    onvif_free_device(&g_device); 
+    onvif_free_device(&g_device);
 
     onvif_event_deinit();
-    
+
     http_msg_buf_deinit();
     sys_buf_deinit();
 
